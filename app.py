@@ -91,8 +91,9 @@ def main() -> None:
     st.set_page_config(page_title="circuitooo", page_icon="🏁")
     st.markdown(
         "<style>header, footer {visibility: hidden}"
-        ".guesses {width: 100%; border-collapse: collapse}"
-        ".guesses td {padding: .4rem 0; border-bottom: 1px solid rgba(128,128,128,.25)}"
+        ".guesses {width: 100%; border-collapse: collapse; border: none !important}"
+        ".guesses td {padding: .4rem 0; border: none !important;"
+        "border-bottom: 1px solid rgba(128,128,128,.25) !important}"
         ".guesses td:last-child {text-align: right; white-space: nowrap}</style>",
         unsafe_allow_html=True,
     )
