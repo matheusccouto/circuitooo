@@ -125,7 +125,14 @@ def main() -> None:
         st.caption(f"{answer['city']}, {answer['country']} · F1 em {answer['years']}")
         st.code(f"circuitooo #{edition} {score}/5\n" + "\n".join(lines))
 
-    source = "Landsat (USGS/NASA)" if "image" in answer else "EOX Sentinel-2 cloudless"
+    if "image" in answer:
+        source = "Landsat (USGS/NASA)"
+    else:
+        year = answer.get("eox_year", 2025)
+        source = (
+            "[EOxCloudless](https://cloudless.eox.at) by EOX IT Services GmbH "
+            f"(Contains modified Copernicus Sentinel data {year})"
+        )
     st.caption(f"Foto: {source} · Dados: F1DB")
 
 
