@@ -90,12 +90,7 @@ def photo(circuit: dict) -> bytes:
 def main() -> None:
     st.set_page_config(page_title="circuitooo", page_icon="🏁")
     st.markdown(
-        "<style>header, footer {visibility: hidden}"
-        ".guesses {width: 100%; border-collapse: collapse; border: none !important}"
-        ".guesses td {padding: .4rem 0; border: none !important;"
-        "border-bottom: 1px solid rgba(128,128,128,.25) !important}"
-        ".guesses td:last-child {text-align: right; white-space: nowrap}</style>",
-        unsafe_allow_html=True,
+        "<style>header, footer {visibility: hidden}</style>", unsafe_allow_html=True
     )
     catalog = load_catalog()
     today = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
@@ -121,12 +116,21 @@ def main() -> None:
             st.rerun()
 
     if guesses:
+        cell = (
+            "padding:.4rem 0;border:none;"
+            "border-bottom:1px solid rgba(128,128,128,.25)"
+        )
         rows = "".join(
-            f"<tr><td>{html.escape(by_id[g]['name'])}</td>"
-            f"<td>{feedback(by_id[g], answer)}</td></tr>"
+            f"<tr><td style='{cell}'>{html.escape(by_id[g]['name'])}</td>"
+            f"<td style='{cell};text-align:right;white-space:nowrap'>"
+            f"{feedback(by_id[g], answer)}</td></tr>"
             for g in guesses
         )
-        st.markdown(f"<table class='guesses'>{rows}</table>", unsafe_allow_html=True)
+        st.markdown(
+            f"<table style='width:100%;border-collapse:collapse;border:none'>"
+            f"{rows}</table>",
+            unsafe_allow_html=True,
+        )
 
     if finished:
         score = len(guesses) if answer["id"] in guesses else "X"
