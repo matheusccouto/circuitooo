@@ -1,5 +1,6 @@
 """circuitooo: guess the Formula 1 circuit from a satellite photo."""
 
+import html
 import math
 import random
 import urllib.parse
@@ -89,7 +90,11 @@ def photo(circuit: dict) -> bytes:
 def main() -> None:
     st.set_page_config(page_title="circuitooo", page_icon="🏁")
     st.markdown(
-        "<style>header, footer {visibility: hidden}</style>", unsafe_allow_html=True
+        "<style>header, footer {visibility: hidden}"
+        ".guesses {width: 100%; border-collapse: collapse}"
+        ".guesses td {padding: .4rem 0; border-bottom: 1px solid rgba(128,128,128,.25)}"
+        ".guesses td:last-child {text-align: right; white-space: nowrap}</style>",
+        unsafe_allow_html=True,
     )
     catalog = load_catalog()
     today = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
@@ -114,9 +119,13 @@ def main() -> None:
             guesses.append(labels[choice])
             st.rerun()
 
-    for guess_id in guesses:
-        guess = by_id[guess_id]
-        st.write(f"{guess['name']} — {feedback(guess, answer)}")
+    if guesses:
+        rows = "".join(
+            f"<tr><td>{html.escape(by_id[g]['name'])}</td>"
+            f"<td>{feedback(by_id[g], answer)}</td></tr>"
+            for g in guesses
+        )
+        st.markdown(f"<table class='guesses'>{rows}</table>", unsafe_allow_html=True)
 
     if finished:
         score = len(guesses) if answer["id"] in guesses else "X"
