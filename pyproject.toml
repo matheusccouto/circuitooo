@@ -1,0 +1,31 @@
+[project]
+name = "circuitooo"
+version = "1.0.0"
+requires-python = ">=3.11"
+dependencies = ["streamlit==1.68.0", "pyyaml==6.0.4"]
+
+[dependency-groups]
+dev = ["pytest", "ruff", "ty"]
+
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "ANN",     # dicts are the data model
+    "COM812",  # formatter conflict
+    "CPY001",  # no copyright headers
+    "RUF001",  # en dash in year ranges is intentional
+    "S311",    # shuffling a game catalog is not cryptography
+    "D",       # module docstrings are enough
+    "EM",      # no exception-message ceremony
+    "ISC001",  # formatter conflict
+    "PLR2004", # magic numbers are the game rules
+    "S310",    # the one URL is a fixed https WMS endpoint
+    "TRY003",  # no exception-message ceremony
+]
+
+[tool.ruff.lint.per-file-ignores]
+"test_*.py" = ["INP001", "S101"]
+"tools/*.py" = ["INP001", "S603", "S607", "T201"]
