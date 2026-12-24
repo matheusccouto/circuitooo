@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
 from app import (
@@ -9,6 +9,9 @@ from app import (
     esri_html,
     feedback,
     load_catalog,
+    parse_saved,
+    share_text,
+    squares,
     zoom,
 )
 
@@ -64,3 +67,23 @@ def test_esri_photo_is_locked():
 def test_demolished_keep_local_image():
     local = {c["id"] for c in CATALOG if "image" in c}
     assert local == {"jacarepagua", "nivelles", "riverside"}
+
+
+def test_share_text_is_colorful():
+    answer = BY_ID["interlagos"]
+    assert squares(answer, answer) == "🟩🟩🟩🟩🟩"
+    text = share_text(3, ["jacarepagua", "interlagos"], BY_ID, answer)
+    assert text.startswith("🏁 circuitooo #3 · 2/5")
+    assert text.endswith("https://circuitooo.streamlit.app")
+    assert "✅" in text
+
+
+def test_saved_guesses_only_for_today():
+    today = date(2026, 12, 24)
+    assert parse_saved("2026-12-24:interlagos,monza", today, BY_ID) == [
+        "interlagos",
+        "monza",
+    ]
+    assert parse_saved("2026-12-23:interlagos", today, BY_ID) == []
+    assert parse_saved("2026-12-24:nope", today, BY_ID) == []
+    assert parse_saved(None, today, BY_ID) == []
