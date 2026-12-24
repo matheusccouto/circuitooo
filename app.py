@@ -75,6 +75,14 @@ def esri_html(circuit: dict, key: str) -> str:
     )
     return f"""
 <link href="https://unpkg.com/maplibre-gl@5.14.0/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+.maplibregl-ctrl-attrib {{
+  background: rgba(255, 255, 255, .65);
+  font-size: 9px;
+  line-height: 1.3;
+  padding: 1px 5px;
+}}
+</style>
 <div id="photo" style="height:{PHOTO_PX}px"></div>
 <script src="https://unpkg.com/maplibre-gl@5.14.0/dist/maplibre-gl.js"></script>
 <script>
