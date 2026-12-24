@@ -198,13 +198,11 @@ def main() -> None:
     if "image" in answer:
         st.caption("Foto: Landsat (USGS/NASA)")
     else:
-        st.caption("Powered by [Esri](https://www.esri.com)")
-        with st.expander("Fontes"):
-            st.caption(
-                "Sources: Esri, Vantor, GeoEye, Earthstar Geographics, "
-                "CNES/Airbus DS, USDA, USGS, AeroGRID, IGN, and the GIS "
-                "User Community · Dados: F1DB"
-            )
+        st.caption(
+            "Powered by [Esri](https://www.esri.com) · Sources: Esri, Vantor, "
+            "GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, "
+            "AeroGRID, IGN, and the GIS User Community"
+        )
 
 
 if __name__ == "__main__":
