@@ -71,18 +71,11 @@ def esri_html(circuit: dict, key: str) -> str:
             "style": ESRI_STYLE + key,
             "center": [circuit["lon"], circuit["lat"]],
             "zoom": zoom(circuit),
+            "attributionControl": False,
         }
     )
     return f"""
 <link href="https://unpkg.com/maplibre-gl@5.14.0/dist/maplibre-gl.css" rel="stylesheet">
-<style>
-.maplibregl-ctrl-attrib {{
-  background: rgba(255, 255, 255, .65);
-  font-size: 9px;
-  line-height: 1.3;
-  padding: 1px 5px;
-}}
-</style>
 <div id="photo" style="height:{PHOTO_PX}px"></div>
 <script src="https://unpkg.com/maplibre-gl@5.14.0/dist/maplibre-gl.js"></script>
 <script>
@@ -98,6 +91,58 @@ def show_photo(circuit: dict) -> None:
     components.html(esri_html(circuit, st.secrets["ESRI_API_KEY"]), height=PHOTO_PX)
 
 
+def squares(guess: dict, answer: dict) -> str:
+    proximity = max(0, 100 - distance_km(guess, answer) / 200)
+    green, yellow = divmod(int(proximity // 10), 2)
+    return "🟩" * green + "🟨" * yellow + "⬛" * (5 - green - yellow)
+
+
+def share_text(edition: int, guesses: list[str], by_id: dict, answer: dict) -> str:
+    score = len(guesses) if answer["id"] in guesses else "X"
+    rows = [
+        f"{squares(by_id[g], answer)} {feedback(by_id[g], answer)}" for g in guesses
+    ]
+    header = f"🏁 circuitooo #{edition} · {score}/5"
+    return "\n".join([header, *rows, "https://circuitooo.streamlit.app"])
+
+
+def share_button(text: str) -> None:
+    components.html(
+        f"""
+<button id="share" style="width:100%;padding:.6rem;font-size:1rem;
+border:1px solid rgba(128,128,128,.4);border-radius:.5rem;
+background:transparent;cursor:pointer">Compartilhar 📋</button>
+<script>
+const text = {json.dumps(text)};
+document.getElementById("share").onclick = async (event) => {{
+  if (navigator.share) {{ await navigator.share({{text}}); return; }}
+  await navigator.clipboard.writeText(text);
+  event.target.textContent = "Copiado! ✅";
+}};
+</script>
+""",
+        height=52,
+    )
+
+
+def parse_saved(value: str | None, today: date, by_id: dict) -> list[str]:
+    if not value:
+        return []
+    day, _, ids = value.partition(":")
+    if day != today.isoformat():
+        return []
+    return [i for i in ids.split(",") if i in by_id][:5]
+
+
+def persist(today: date, guesses: list[str]) -> None:
+    value = f"{today.isoformat()}:{','.join(guesses)}"
+    components.html(
+        f"<script>document.cookie = "
+        f"'circuitooo={value}; max-age=172800; path=/; SameSite=Lax'</script>",
+        height=0,
+    )
+
+
 def main() -> None:
     st.set_page_config(page_title="circuitooo", page_icon="🏁")
     style = "<style>header, footer {visibility: hidden}</style>"
@@ -106,7 +151,10 @@ def main() -> None:
     today = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
     answer, edition = daily_circuit(catalog, today)
     by_id = {c["id"]: c for c in catalog}
-    guesses = st.session_state.setdefault(f"guesses-{today}", [])
+    saved = parse_saved(st.context.cookies.get("circuitooo"), today, by_id)
+    guesses = st.session_state.setdefault(f"guesses-{today}", saved)
+    if guesses:
+        persist(today, guesses)
     finished = answer["id"] in guesses or len(guesses) == 5
 
     st.title("circuitooo")
@@ -118,12 +166,16 @@ def main() -> None:
         choice = st.selectbox(
             "Palpite", labels, index=None, placeholder="Digite pra filtrar…"
         )
-        clicked = st.button(
-            "Palpitar", disabled=choice is None or labels[choice] in guesses
+
+        def guess() -> None:
+            if choice is not None and labels[choice] not in guesses:
+                guesses.append(labels[choice])
+
+        st.button(
+            "Palpitar",
+            disabled=choice is None or labels[choice] in guesses,
+            on_click=guess,
         )
-        if clicked and choice is not None:
-            guesses.append(labels[choice])
-            st.rerun()
 
     if guesses:
         row = (
@@ -138,17 +190,18 @@ def main() -> None:
         st.markdown(rows, unsafe_allow_html=True)
 
     if finished:
-        score = len(guesses) if answer["id"] in guesses else "X"
-        lines = [feedback(by_id[g], answer) for g in guesses]
         st.header(answer["name"])
         st.caption(f"{answer['city']}, {answer['country']} · F1 em {answer['years']}")
-        st.code(f"circuitooo #{edition} {score}/5\n" + "\n".join(lines))
+        share_button(share_text(edition, guesses, by_id, answer))
 
     if "image" in answer:
-        source = "Landsat (USGS/NASA)"
+        st.caption("Foto: Landsat (USGS/NASA) · Dados: F1DB")
     else:
-        source = "Powered by [Esri](https://www.esri.com)"
-    st.caption(f"Foto: {source} · Dados: F1DB")
+        st.caption(
+            "Powered by [Esri](https://www.esri.com) · Sources: Esri, Vantor, "
+            "GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, "
+            "AeroGRID, IGN, and the GIS User Community · Dados: F1DB"
+        )
 
 
 if __name__ == "__main__":
