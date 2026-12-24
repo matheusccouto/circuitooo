@@ -2,7 +2,7 @@
 name = "circuitooo"
 version = "1.0.0"
 requires-python = ">=3.11"
-dependencies = ["pydeck==0.9.4", "streamlit==1.68.0", "pyyaml==6.0.4"]
+dependencies = ["streamlit==1.68.0", "pyyaml==6.0.4"]
 
 [dependency-groups]
 dev = ["pytest", "ruff", "ty"]

@@ -6,7 +6,7 @@ from app import (
     arrow,
     daily_circuit,
     distance_km,
-    esri_deck,
+    esri_html,
     feedback,
     load_catalog,
     zoom,
@@ -55,13 +55,10 @@ def test_zoom_frames_the_diameter():
         assert 10 < zoom(circuit) < 17
 
 
-def test_esri_deck_is_locked():
-    deck = esri_deck(BY_ID["interlagos"], "dummy").to_json()
-    assert '"controller": false' in deck
-    assert '"mapProvider": "maplibre"' in deck
-    assert "arcgis/imagery/standard?token=dummy" in deck
-    assert '"minZoom"' in deck
-    assert '"maxZoom"' in deck
+def test_esri_photo_is_locked():
+    page = esri_html(BY_ID["interlagos"], "dummy")
+    assert "interactive: false" in page
+    assert "arcgis/imagery/standard?token=dummy" in page
 
 
 def test_demolished_keep_local_image():

@@ -25,7 +25,7 @@ uv run --group dev ty check
 with a few OpenStreetMap bounding-box overrides documented in the script.
 
 Photos are Esri imagery tiles (`arcgis/imagery/standard`, no labels),
-loaded by each player's browser through a locked pydeck/MapLibre view.
+loaded by each player's browser through a locked MapLibre view.
 There is no server-side cache: the free ArcGIS Location Platform tier
 covers 2 million basemap tiles a month, pay-as-you-go stays off, and
 exceeding the quota disables the photo instead of charging. The API key

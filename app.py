@@ -1,14 +1,15 @@
 """circuitooo: guess the Formula 1 circuit from a satellite photo."""
 
 import html
+import json
 import math
 import random
 from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-import pydeck as pdk
 import streamlit as st
+import streamlit.components.v1 as components
 import yaml
 
 ROOT = Path(__file__).parent
@@ -64,35 +65,34 @@ def zoom(circuit: dict) -> float:
     )
 
 
-def esri_deck(circuit: dict, key: str) -> pdk.Deck:
-    z = zoom(circuit)
-    return pdk.Deck(
-        map_provider="maplibre",
-        map_style=ESRI_STYLE + key,
-        controller=False,
-        initial_view_state=pdk.ViewState(
-            latitude=circuit["lat"],
-            longitude=circuit["lon"],
-            zoom=z,
-            min_zoom=z,
-            max_zoom=z,
-            pitch=0,
-            bearing=0,
-        ),
+def esri_html(circuit: dict, key: str) -> str:
+    config = json.dumps(
+        {
+            "style": ESRI_STYLE + key,
+            "center": [circuit["lon"], circuit["lat"]],
+            "zoom": zoom(circuit),
+        }
     )
+    return f"""
+<link href="https://unpkg.com/maplibre-gl@5.14.0/dist/maplibre-gl.css" rel="stylesheet">
+<div id="photo" style="height:{PHOTO_PX}px"></div>
+<script src="https://unpkg.com/maplibre-gl@5.14.0/dist/maplibre-gl.js"></script>
+<script>
+new maplibregl.Map({{container: "photo", interactive: false, ...{config}}});
+</script>
+"""
 
 
 def show_photo(circuit: dict) -> None:
     if "image" in circuit:
         st.image((ROOT / "data/img" / circuit["image"]).read_bytes(), width="stretch")
         return
-    deck = esri_deck(circuit, st.secrets["ESRI_API_KEY"])
-    st.pydeck_chart(deck, width="stretch", height=PHOTO_PX)
+    components.html(esri_html(circuit, st.secrets["ESRI_API_KEY"]), height=PHOTO_PX)
 
 
 def main() -> None:
     st.set_page_config(page_title="circuitooo", page_icon="🏁")
-    style = "<style>header, footer, .mapboxgl-ctrl-group {visibility: hidden}</style>"
+    style = "<style>header, footer {visibility: hidden}</style>"
     st.markdown(style, unsafe_allow_html=True)
     catalog = load_catalog()
     today = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
@@ -139,10 +139,7 @@ def main() -> None:
     if "image" in answer:
         source = "Landsat (USGS/NASA)"
     else:
-        source = (
-            "Powered by [Esri](https://www.esri.com) · Sources: Esri, Maxar, "
-            "Earthstar Geographics, and the GIS User Community"
-        )
+        source = "Powered by [Esri](https://www.esri.com)"
     st.caption(f"Foto: {source} · Dados: F1DB")
 
 
