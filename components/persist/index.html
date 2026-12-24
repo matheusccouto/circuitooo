@@ -1,0 +1,14 @@
+<script>
+function send(type, data) {
+  window.parent.postMessage({ isStreamlitMessage: true, type, ...data }, "*");
+}
+window.addEventListener("message", (event) => {
+  if (event.data.type !== "streamlit:render") return;
+  const { today, guesses } = event.data.args;
+  if (guesses) localStorage.setItem("circuitooo", `${today}:${guesses}`);
+  const saved = localStorage.getItem("circuitooo") || "";
+  send("streamlit:setComponentValue", { value: saved });
+  send("streamlit:setFrameHeight", { height: 0 });
+});
+send("streamlit:componentReady", { apiVersion: 1 });
+</script>
