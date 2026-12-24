@@ -114,7 +114,6 @@ IMAGES = {  # pre-generated Landsat, demolished circuits
     "nivelles": "nivelles.jpg",
     "riverside": "riverside.jpg",
 }
-EOX_YEARS = {"sirius": 2021}  # layout shortened after F1 left
 CUT = {"caesars-palace"}
 
 
@@ -203,8 +202,6 @@ def main() -> None:
             }
             if cid in IMAGES:
                 entry["image"] = IMAGES[cid]
-            if cid in EOX_YEARS:
-                entry["eox_year"] = EOX_YEARS[cid]
             catalog.append(entry)
 
     catalog.sort(key=lambda c: c["name"].casefold())

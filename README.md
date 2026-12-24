@@ -24,7 +24,14 @@ uv run --group dev ty check
 [jschoubben/f1-circuits](https://git.novox.be/jschoubben/f1-circuits) (MIT),
 with a few OpenStreetMap bounding-box overrides documented in the script.
 
-Photos come from [EOX Sentinel-2 cloudless](https://cloudless.eox.at)
-(CC BY-NC-SA 4.0), fetched per circuit and cached for a day. Demolished
-circuits (Jacarepaguá, Nivelles-Baulers, Riverside) use pre-generated
-Landsat imagery (USGS/NASA, public domain) committed under `data/img/`.
+Photos are Esri imagery tiles (`arcgis/imagery/standard`, no labels),
+loaded by each player's browser through a locked pydeck/MapLibre view.
+There is no server-side cache: the free ArcGIS Location Platform tier
+covers 2 million basemap tiles a month, pay-as-you-go stays off, and
+exceeding the quota disables the photo instead of charging. The API key
+lives in the Streamlit secret `ESRI_API_KEY`, never in this repo; keys
+expire within a year and must be rotated. Demolished circuits
+(Jacarepaguá, Nivelles-Baulers, Riverside) use pre-generated Landsat
+imagery (USGS/NASA, public domain) committed under `data/img/`. Sochi
+shows the current, shortened layout: Esri has no historical layer, and
+there is no fallback.
