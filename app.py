@@ -200,7 +200,7 @@ def main() -> None:
         st.caption("Foto: Landsat (USGS/NASA)")
     else:
         st.caption(
-            "Powered by [Esri](https://www.esri.com) · Sources: Esri, Vantor, "
+            "Powered by [Esri](https://www.esri.com)  \nSources: Esri, Vantor, "
             "GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, "
             "AeroGRID, IGN, and the GIS User Community"
         )
