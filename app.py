@@ -136,11 +136,20 @@ def parse_saved(value: str | None, today: date, by_id: dict) -> list[str]:
 
 def persist(today: date, guesses: list[str]) -> None:
     value = f"{today.isoformat()}:{','.join(guesses)}"
+    st.query_params["g"] = value
     components.html(
-        f"<script>document.cookie = "
-        f"'circuitooo={value}; max-age=172800; path=/; SameSite=Lax'</script>",
+        f"<script>document.cookie = 'circuitooo={value}; max-age=172800; "
+        f"path=/; domain=.streamlit.app; SameSite=Lax'; "
+        f"localStorage.setItem('circuitooo', '{value}')</script>",
         height=0,
     )
+
+
+def restore(today: date, by_id: dict) -> list[str]:
+    saved = parse_saved(st.query_params.get("g"), today, by_id)
+    if saved:
+        return saved
+    return parse_saved(st.context.cookies.get("circuitooo"), today, by_id)
 
 
 def main() -> None:
@@ -151,10 +160,22 @@ def main() -> None:
     today = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
     answer, edition = daily_circuit(catalog, today)
     by_id = {c["id"]: c for c in catalog}
-    saved = parse_saved(st.context.cookies.get("circuitooo"), today, by_id)
+    saved = restore(today, by_id)
     guesses = st.session_state.setdefault(f"guesses-{today}", saved)
     if guesses:
         persist(today, guesses)
+    else:
+        components.html(
+            f"""<script>
+const saved = localStorage.getItem('circuitooo');
+const url = new URL(window.parent.location.href);
+if (saved && saved.startsWith('{today.isoformat()}:') && !url.searchParams.has('g')) {{
+  url.searchParams.set('g', saved);
+  window.parent.location.replace(url);
+}}
+</script>""",
+            height=0,
+        )
     finished = answer["id"] in guesses or len(guesses) == 5
 
     st.title("circuitooo")
