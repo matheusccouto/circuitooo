@@ -3,18 +3,22 @@
 import html
 import math
 import random
-import urllib.parse
-import urllib.request
 from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import pydeck as pdk
 import streamlit as st
 import yaml
 
 ROOT = Path(__file__).parent
 START = date(2026, 12, 22)
 ARROWS = "↑↗→↘↓↙←↖"
+ESRI_STYLE = (
+    "https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/"
+    "styles/arcgis/imagery/standard?token="
+)
+PHOTO_PX = 480
 
 
 def load_catalog() -> list[dict]:
@@ -53,45 +57,43 @@ def feedback(guess: dict, answer: dict) -> str:
     return f"{arrow(guess, answer)} {km} km"
 
 
-@st.cache_data(ttl=86400)
-def eox_photo(lat: float, lon: float, radius: int, year: int) -> bytes:
-    x = 6378137 * math.radians(lon)
-    y = 6378137 * math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
-    r = radius / math.cos(math.radians(lat))
-    query = urllib.parse.urlencode(
-        {
-            "SERVICE": "WMS",
-            "VERSION": "1.1.1",
-            "REQUEST": "GetMap",
-            "LAYERS": f"s2cloudless-{year}_3857",
-            "STYLES": "",
-            "SRS": "EPSG:3857",
-            "BBOX": f"{x - r},{y - r},{x + r},{y + r}",
-            "WIDTH": 800,
-            "HEIGHT": 800,
-            "FORMAT": "image/jpeg",
-        }
+def zoom(circuit: dict) -> float:
+    meters_per_pixel = 2 * circuit["radius"] / PHOTO_PX
+    return math.log2(
+        78271.51696 * math.cos(math.radians(circuit["lat"])) / meters_per_pixel
     )
-    request = urllib.request.Request(
-        f"https://tiles.maps.eox.at/wms?{query}",
-        headers={"User-Agent": "circuitooo (github.com/matheusccouto/circuitooo)"},
-    )
-    return urllib.request.urlopen(request, timeout=30).read()
 
 
-def photo(circuit: dict) -> bytes:
+def esri_deck(circuit: dict, key: str) -> pdk.Deck:
+    z = zoom(circuit)
+    return pdk.Deck(
+        map_provider="maplibre",
+        map_style=ESRI_STYLE + key,
+        controller=False,
+        initial_view_state=pdk.ViewState(
+            latitude=circuit["lat"],
+            longitude=circuit["lon"],
+            zoom=z,
+            min_zoom=z,
+            max_zoom=z,
+            pitch=0,
+            bearing=0,
+        ),
+    )
+
+
+def show_photo(circuit: dict) -> None:
     if "image" in circuit:
-        return (ROOT / "data/img" / circuit["image"]).read_bytes()
-    return eox_photo(
-        circuit["lat"], circuit["lon"], circuit["radius"], circuit.get("eox_year", 2025)
-    )
+        st.image((ROOT / "data/img" / circuit["image"]).read_bytes(), width="stretch")
+        return
+    deck = esri_deck(circuit, st.secrets["ESRI_API_KEY"])
+    st.pydeck_chart(deck, width="stretch", height=PHOTO_PX)
 
 
 def main() -> None:
     st.set_page_config(page_title="circuitooo", page_icon="🏁")
-    st.markdown(
-        "<style>header, footer {visibility: hidden}</style>", unsafe_allow_html=True
-    )
+    style = "<style>header, footer, .mapboxgl-ctrl-group {visibility: hidden}</style>"
+    st.markdown(style, unsafe_allow_html=True)
     catalog = load_catalog()
     today = datetime.now(ZoneInfo("America/Sao_Paulo")).date()
     answer, edition = daily_circuit(catalog, today)
@@ -101,7 +103,7 @@ def main() -> None:
 
     st.title("circuitooo")
     st.caption(f"#{edition} · Que circuito de F1 é esse?")
-    st.image(photo(answer), width="stretch")
+    show_photo(answer)
 
     if not finished:
         labels = {f"{c['name']}, {c['country']}": c["id"] for c in catalog}
@@ -137,10 +139,9 @@ def main() -> None:
     if "image" in answer:
         source = "Landsat (USGS/NASA)"
     else:
-        year = answer.get("eox_year", 2025)
         source = (
-            "[EOxCloudless](https://cloudless.eox.at) by EOX IT Services GmbH "
-            f"(Contains modified Copernicus Sentinel data {year})"
+            "Powered by [Esri](https://www.esri.com) · Sources: Esri, Maxar, "
+            "Earthstar Geographics, and the GIS User Community"
         )
     st.caption(f"Foto: {source} · Dados: F1DB")
 

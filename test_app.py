@@ -1,7 +1,16 @@
 from datetime import timedelta
 from pathlib import Path
 
-from app import START, arrow, daily_circuit, distance_km, feedback, load_catalog
+from app import (
+    START,
+    arrow,
+    daily_circuit,
+    distance_km,
+    esri_deck,
+    feedback,
+    load_catalog,
+    zoom,
+)
 
 CATALOG = load_catalog()
 BY_ID = {c["id"]: c for c in CATALOG}
@@ -36,3 +45,25 @@ def test_distance_and_direction():
     assert arrow(interlagos, jacarepagua) == "→"
     assert feedback(interlagos, interlagos) == "✅"
     assert feedback(interlagos, jacarepagua).endswith(" km")
+
+
+def test_zoom_frames_the_diameter():
+    interlagos = BY_ID["interlagos"]
+    assert 14 < zoom(interlagos) < 15
+    assert zoom(BY_ID["pescara"]) < zoom(interlagos)
+    for circuit in CATALOG:
+        assert 10 < zoom(circuit) < 17
+
+
+def test_esri_deck_is_locked():
+    deck = esri_deck(BY_ID["interlagos"], "dummy").to_json()
+    assert '"controller": false' in deck
+    assert '"mapProvider": "maplibre"' in deck
+    assert "arcgis/imagery/standard?token=dummy" in deck
+    assert '"minZoom"' in deck
+    assert '"maxZoom"' in deck
+
+
+def test_demolished_keep_local_image():
+    local = {c["id"] for c in CATALOG if "image" in c}
+    assert local == {"jacarepagua", "nivelles", "riverside"}
