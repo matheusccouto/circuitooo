@@ -71,21 +71,11 @@ def esri_html(circuit: dict, key: str) -> str:
             "style": ESRI_STYLE + key,
             "center": [circuit["lon"], circuit["lat"]],
             "zoom": zoom(circuit),
-            "attributionControl": {
-                "customAttribution": "Powered by Esri · Dados: F1DB"
-            },
+            "attributionControl": False,
         }
     )
     return f"""
 <link href="https://unpkg.com/maplibre-gl@5.14.0/dist/maplibre-gl.css" rel="stylesheet">
-<style>
-.maplibregl-ctrl-attrib {{
-  background: rgba(255, 255, 255, .65);
-  font-size: 9px;
-  line-height: 1.3;
-  padding: 1px 5px;
-}}
-</style>
 <div id="photo" style="height:{PHOTO_PX}px"></div>
 <script src="https://unpkg.com/maplibre-gl@5.14.0/dist/maplibre-gl.js"></script>
 <script>
@@ -206,6 +196,12 @@ def main() -> None:
 
     if "image" in answer:
         st.caption("Foto: Landsat (USGS/NASA) · Dados: F1DB")
+    else:
+        st.caption(
+            "Powered by [Esri](https://www.esri.com) · Sources: Esri, Vantor, "
+            "GeoEye, Earthstar Geographics, CNES/Airbus DS, USDA, USGS, "
+            "AeroGRID, IGN, and the GIS User Community · Dados: F1DB"
+        )
 
 
 if __name__ == "__main__":
