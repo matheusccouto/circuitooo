@@ -195,6 +195,7 @@ def main() -> None:
         st.caption(f"{answer['city']}, {answer['country']} · F1 em {answer['years']}")
         share_button(share_text(edition, guesses, by_id, answer))
 
+    st.markdown("<div style='height:1.5rem'></div>", unsafe_allow_html=True)
     if "image" in answer:
         st.caption("Foto: Landsat (USGS/NASA)")
     else:
