@@ -13,7 +13,7 @@ import streamlit.components.v1 as components
 import yaml
 
 ROOT = Path(__file__).parent
-START = date(2026, 12, 22)
+START = date(2026, 12, 24)
 ARROWS = "↑↗→↘↓↙←↖"
 ESRI_STYLE = (
     "https://basemapstyles-api.arcgis.com/arcgis/rest/services/styles/v2/"
@@ -29,7 +29,7 @@ def load_catalog() -> list[dict]:
 def daily_circuit(catalog: list[dict], today: date) -> tuple[dict, int]:
     days = (today - START).days
     cycle, index = divmod(days, len(catalog))
-    order = random.Random(cycle).sample(catalog, len(catalog))
+    order = random.Random(cycle + 1).sample(catalog, len(catalog))
     return order[index], days + 1
 
 

@@ -5,8 +5,8 @@ function send(type, data) {
 window.addEventListener("message", (event) => {
   if (event.data.type !== "streamlit:render") return;
   const { today, guesses } = event.data.args;
-  if (guesses) localStorage.setItem("circuitooo", `${today}:${guesses}`);
-  const saved = localStorage.getItem("circuitooo") || "";
+  if (guesses) localStorage.setItem("circuitooo-v2", `${today}:${guesses}`);
+  const saved = localStorage.getItem("circuitooo-v2") || "";
   send("streamlit:setComponentValue", { value: saved });
   send("streamlit:setFrameHeight", { height: 0 });
 });
